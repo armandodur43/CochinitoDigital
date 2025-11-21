@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cochinito Digital</title>
+  <link rel="stylesheet" href="style/style.css">
+</head>
+<body>
+  <header>
+    <h1>Cochinito Digital</h1>
+    <p>Simulador hecho por <strong>Armando Duran Ramirez</strong></p>
+  </header>
+
+  <main>
+    <section class="billetes">
+      <h2>Selecciona una cantidad para ahorrar</h2>
+      <div class="contenedor-billetes">
+        <button class="btn-monto" data-monto="1">$1</button>
+        <button class="btn-monto" data-monto="2">$2</button>
+        <button class="btn-monto" data-monto="5">$5</button>
+        <button class="btn-monto" data-monto="10">$10</button>
+        <button class="btn-monto" data-monto="20">$20</button>
+        <button class="btn-monto" data-monto="50">$50</button>
+        <button class="btn-monto" data-monto="100">$100</button>
+        <button class="btn-monto" data-monto="200">$200</button>
+        <button class="btn-monto" data-monto="500">$500</button>
+      </div>
+    </section>
+
+    <section class="acciones">
+      <h2>Retirar dinero</h2>
+      <input type="number" id="retiro" placeholder="Cantidad a retirar">
+      <button id="btnRetirar">Retirar</button>
+    </section>
+
+    <section class="resultado">
+      <h2>Saldo actual: <span id="saldo">$0</span></h2>
+      <h3>Movimientos</h3>
+      <ul id="movimientos"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Banco Nacional De La UTL, lol</p>
+  </footer>
+
+  <script>
+    let saldo = 0;
+    let movimientos = [];
+
+    // LocalStorage
+    if (localStorage.getItem("movimientos")) {
+      movimientos = JSON.parse(localStorage.getItem("movimientos"));
+      actualizarPantalla();
+    }
+
+    function guardarDatos() {
+      localStorage.setItem("movimientos", JSON.stringify(movimientos));
+    }
+
+    function actualizarPantalla() {
+      saldo = movimientos.reduce((acc, mov) => acc + mov.cantidad, 0);
+      document.getElementById("saldo").textContent = "$" + saldo;
+      
+      const lista = document.getElementById("movimientos");
+      lista.innerHTML = "";
+      movimientos.forEach(m => {
+        const li = document.createElement("li");
+        li.textContent = `${m.tipo}: $${m.cantidad}`;
+        lista.appendChild(li);
+      });
+    }
+
+    function agregarMovimiento(tipo, cantidad) {
+      movimientos.push({ tipo, cantidad });
+      guardarDatos();
+      actualizarPantalla();
+    }
+
+    document.querySelectorAll(".btn-monto").forEach(boton => {
+      boton.addEventListener("click", () => {
+        const monto = parseInt(boton.dataset.monto);
+        agregarMovimiento("Depósito", monto);
+      });
+    });
+
+    document.getElementById("btnRetirar").addEventListener("click", () => {
+      const retiro = parseInt(document.getElementById("retiro").value);
+      if (isNaN(retiro) || retiro <= 0) {
+        alert("Introduce una cantidad válida");
+        return;
+      }
+      const saldoActual = movimientos.reduce((acc, mov) => acc + mov.cantidad, 0);
+      if (retiro > saldoActual) {
+        alert("No tienes suficiente saldo para retirar esa cantidad");
+        return;
+      }
+      agregarMovimiento("Retiro", -retiro);
+      document.getElementById("retiro").value = "";
+    });
+  </script>
+</body>
+</html>
